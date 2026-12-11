@@ -138,7 +138,8 @@ type UpdateQuestPayload = {
   name: string;
   description?: string;
   is_rewardable: boolean;
-  estimated_time?: number;
+  // null removes the estimated time (non-rewardable quests only)
+  estimated_time: number | null;
   attributes_ids: string[];
 };
 
@@ -238,11 +239,7 @@ export default function QuestPage(props: QuestPageProps) {
   );
 
   const updateMutation = useMutation<QuestInDb, [UpdateQuestPayload]>(
-    (payload) => {
-      console.log("payload");
-      console.log(payload);
-      return api.put(`/quests/${targetId}`, payload);
-    },
+    (payload) => api.put(`/quests/${targetId}`, payload),
     {
       pendingMessage: t("questLog.form.saving"),
       successMessage: t("questLog.form.saved"),
@@ -306,7 +303,9 @@ export default function QuestPage(props: QuestPageProps) {
         name,
         description: description.trim() || undefined,
         is_rewardable: isQuestRewardable,
-        estimated_time,
+        // An emptied field must reach the API as null: undefined would be
+        // dropped from the JSON body and the old value would be kept.
+        estimated_time: estimated_time ?? null,
         attributes_ids: isQuestRewardable ? selectedAttributeIds : [],
       });
     } else {
