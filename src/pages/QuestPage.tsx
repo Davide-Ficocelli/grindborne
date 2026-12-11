@@ -139,6 +139,7 @@ type UpdateQuestPayload = {
   description?: string;
   is_rewardable: boolean;
   estimated_time?: number;
+  attributes_ids: string[];
 };
 
 export default function QuestPage(props: QuestPageProps) {
@@ -179,6 +180,19 @@ export default function QuestPage(props: QuestPageProps) {
     { enabled: isForm },
   );
 
+  /**
+   * Getting involved attributes
+   * These should only be retrieved when the variant is a form to edit an existing quest
+   */
+  const { data: involvedAttributes, loading: involvedAttributesLoading } =
+    useApi<AttributeInDb[]>(
+      () => api.get(`/quests-attributes/${targetId}`),
+      [targetId],
+      {
+        enabled: isEdit && !!targetId,
+      },
+    );
+
   const {
     data: quest,
     loading: loadingQuest,
@@ -197,6 +211,16 @@ export default function QuestPage(props: QuestPageProps) {
     setIsQuestRewardable(quest.is_rewardable ?? true);
   }, [quest, isEdit]);
 
+  // Edit only: pre-select the attributes already involved in the quest, so
+  // they start checked but can still be unchecked. Separate effect because
+  // this request can finish after the quest one (so it can't be the useState
+  // initial value: the data isn't there yet on the first render).
+  useEffect(() => {
+    if (!isEdit || !quest?.is_rewardable) return;
+    if (Array.isArray(involvedAttributes) && involvedAttributes.length > 0)
+      setSelectedAttributeIds(involvedAttributes.map((attr) => attr.id));
+  }, [involvedAttributes, quest, isEdit]);
+
   // HISTORY: trackOnCreate used to be reset to false when rewards
   // were disabled, because non-rewardable quests could not be tracked.
   // Business rule changed: non-rewardable quests CAN be tracked (from this
@@ -214,7 +238,11 @@ export default function QuestPage(props: QuestPageProps) {
   );
 
   const updateMutation = useMutation<QuestInDb, [UpdateQuestPayload]>(
-    (payload) => api.put(`/quests/${targetId}`, payload),
+    (payload) => {
+      console.log("payload");
+      console.log(payload);
+      return api.put(`/quests/${targetId}`, payload);
+    },
     {
       pendingMessage: t("questLog.form.saving"),
       successMessage: t("questLog.form.saved"),
@@ -272,11 +300,14 @@ export default function QuestPage(props: QuestPageProps) {
       estimatedTime !== "" ? Number(estimatedTime) : undefined;
 
     if (isEdit) {
+      // selectedAttributeIds already starts with the involved attributes (see
+      // the effect above) and reflects any the user unchecked or added.
       await updateMutation.mutate({
         name,
         description: description.trim() || undefined,
         is_rewardable: isQuestRewardable,
         estimated_time,
+        attributes_ids: isQuestRewardable ? selectedAttributeIds : [],
       });
     } else {
       await createMutation.mutate({
@@ -448,20 +479,18 @@ export default function QuestPage(props: QuestPageProps) {
                 </div>
               )}
 
-              {/* Attributes. Add: selectable. Edit: shown but disabled, they
-                  cannot be changed in this version. View: the attributes
-                  really involved, from GET /quests-attributes/:questId. */}
+              {/* Attributes. Add: selectable. Edit: shown and editable,
+              View: the attributes really involved, from GET /quests-attributes/:questId. */}
               {isForm && hasRewards && (
-                <fieldset
-                  className="quest-page__field--first"
-                  disabled={isEdit}
-                >
+                <fieldset className="quest-page__field--first">
                   <legend className="field-title">
                     {t("questLog.form.involvedAttributes")}{" "}
                     {attributesLegendSuffix}
                   </legend>
                   <div>
-                    {attrLoading && <p>{t("loading")}</p>}
+                    {(attrLoading || involvedAttributesLoading) && (
+                      <p>{t("loading")}</p>
+                    )}
                     {attributes?.map((attr) => (
                       <div key={attr.id} className="flex gap-x-1">
                         <input

@@ -11,6 +11,6 @@ export function getQuestAvailableActions(quest: QuestInDb) {
     canComplete: quest.is_tracked && isStillOpen,
     canFail: quest.is_tracked && isStillOpen,
     // Same rule as before: a failed quest can still be edited.
-    canEdit: !quest.is_tracked && !quest.is_completed,
+    canEdit: !quest.is_tracked && !quest.is_completed && !quest.is_failed,
   };
 }
