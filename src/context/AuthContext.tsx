@@ -56,6 +56,10 @@ interface AuthContextType {
   // Throws if the backend rejects (so the login form can show an error).
   login: (email: string, password: string) => Promise<void>;
 
+  // Creates a new account, then logs the user in with the same credentials.
+  // Throws if either call fails (so the sign-up form can show an error).
+  register: (name: string, email: string, password: string) => Promise<void>;
+
   // Tells the backend to invalidate the refresh token, then clears local
   // state. Never throws—logout should always succeed from the user's POV.
   logout: () => Promise<void>;
@@ -68,6 +72,29 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 // Vite env var, extracted here since we use it twice below.
 const API_URL = import.meta.env.VITE_API_URL;
+
+// Calls the login endpoint and stores the returned access token. Lives at
+// module level because it depends on no React state, and both `login` and
+// `register` (which logs in right after creating the account) use it.
+async function requestLogin(email: string, password: string) {
+  // withCredentials: true is also needed here: the backend
+  // will respond with Set-Cookie for the refresh token. Without this
+  // option, the browser would discard the Set-Cookie and refresh
+  // would not work after reload.
+  const { data: responseBody } = await axios.post(
+    `${API_URL}/auth/login`,
+    { email, password },
+    { withCredentials: true },
+  );
+
+  // The body now contains only the access token. The refresh token
+  // arrives as an HttpOnly cookie: the client doesn't see it, it doesn't
+  // touch, it doesn't store it.
+  const { accessToken } = responseBody.data;
+
+  // Store the access token in memory (reactive—consumers re-render).
+  setAccessToken(accessToken);
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   // Tracks whether the app has finished its initial "am I logged in?"
@@ -141,24 +168,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // interceptor: endpoints that are ABOUT authentication should not go
       // through the authentication pipeline.
       // -----------------------------------------------------------------
-      async login(email: string, password: string) {
-        // withCredentials: true is also needed here: the backend
-        // will respond with Set-Cookie for the refresh token. Without this
-        // option, the browser would discard the Set-Cookie and refresh
-        // would not work after reload.
-        const { data: responseBody } = await axios.post(
-          `${API_URL}/auth/login`,
-          { email, password },
-          { withCredentials: true },
-        );
+      login: requestLogin,
 
-        // The body now contains only the access token. The refresh token
-        // arrives as an HttpOnly cookie: the client doesn't see it, it doesn't
-        // touch, it doesn't store it.
-        const { accessToken } = responseBody.data;
-
-        // Store the access token in memory (reactive—consumers re-render).
-        setAccessToken(accessToken);
+      // -----------------------------------------------------------------
+      // REGISTER
+      // -----------------------------------------------------------------
+      // Raw axios again: sign-up is a public endpoint and needs no token.
+      // The backend creates the user but issues no tokens, so we follow up
+      // with a regular login using the same credentials. That way a brand
+      // new user lands in the app already authenticated.
+      // -----------------------------------------------------------------
+      async register(name: string, email: string, password: string) {
+        await axios.post(`${API_URL}/users`, { name, email, password });
+        await requestLogin(email, password);
       },
 
       // -----------------------------------------------------------------
