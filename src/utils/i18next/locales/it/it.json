@@ -40,6 +40,14 @@
       "grinds": "Abitudini",
       "status": "Stato",
       "quests": "Missioni"
+    },
+    "menu": {
+      "title": "Menu",
+      "open": "Apri menu",
+      "close": "Chiudi menu",
+      "settings": "Impostazioni",
+      "logout": "Esci",
+      "loggingOut": "Uscita in corso…"
     }
   },
   "playerStatusPage": {

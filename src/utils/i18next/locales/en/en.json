@@ -40,6 +40,14 @@
       "grinds": "Grinds",
       "status": "Status",
       "quests": "Quests"
+    },
+    "menu": {
+      "title": "Menu",
+      "open": "Open menu",
+      "close": "Close menu",
+      "settings": "Settings",
+      "logout": "Log out",
+      "loggingOut": "Logging out…"
     }
   },
   "playerStatusPage": {

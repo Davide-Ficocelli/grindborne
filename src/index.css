@@ -3,6 +3,11 @@
 
 /* ------ RESET STYLES ------ */
 
+/* Inside @layer base so Tailwind utilities (e.g. `mt-4`, `ml-auto`) can
+   override these rules. Unlayered CSS always beats layered CSS, so outside
+   the layer `* { margin: 0 }` would silently cancel every margin utility. */
+@layer base {
+
 /* 1. Use a more-intuitive box-sizing model */
 *,
 *::before,
@@ -77,6 +82,23 @@ h6 {
 #root,
 #__next {
   isolation: isolate;
+}
+}
+
+/* HamburgerMenu side panel: slides in from the right. */
+@media (prefers-reduced-motion: no-preference) {
+  .side-panel {
+    animation: side-panel-slide-in 0.2s ease-out;
+  }
+}
+
+@keyframes side-panel-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 
 /* ------ BEGIN GLOBAL STYLES ------ */
