@@ -1,5 +1,4 @@
 // ---------------------------------------------------------------------------
-// tokenStore.ts
 //
 // The "bridge" between React and the Axios interceptor.
 //
