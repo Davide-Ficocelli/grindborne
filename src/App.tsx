@@ -45,8 +45,17 @@ function App() {
         <Suspense fallback={<LoadingFallback />}>
           {/* All routes included in the Routes component */}
           <Routes>
-            {/* Public route: login page has its own full-screen layout */}
-            <Route path="/login" element={<LoginPage />} />
+            {/* Public routes: one auth page, two variants, with its own
+                full-screen layout. The key resets the form state when
+                switching between login and sign-up. */}
+            <Route
+              path="/login"
+              element={<LoginPage key="login" variant="login" />}
+            />
+            <Route
+              path="/signup"
+              element={<LoginPage key="signup" variant="signup" />}
+            />
 
             {/* Protected routes: wrapped in ProtectedRoute.
                 If not authenticated, they redirect to /login.

@@ -35,4 +35,12 @@
   .login-page__error {
     @apply text-red-400 text-sm text-center;
   }
+
+  .login-page__switch {
+    @apply mt-6 text-sm text-center text-orange-100/80;
+  }
+
+  .login-page__switch-link {
+    @apply text-[#a48621] font-semibold underline-offset-4 hover:underline;
+  }
 }

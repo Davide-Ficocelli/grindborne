@@ -18,7 +18,22 @@
     "password": "Password",
     "submit": "Accedi",
     "submitting": "Accesso in corso...",
-    "error": "Credenziali non valide. Riprova."
+    "error": "Credenziali non valide. Riprova.",
+    "noAccount": "Non hai un account?",
+    "toSignup": "Registrati"
+  },
+  "signup": {
+    "title": "Registrati",
+    "username": "Nome utente",
+    "submit": "Crea account",
+    "submitting": "Creazione account in corso...",
+    "haveAccount": "Hai già un account?",
+    "toLogin": "Accedi",
+    "errors": {
+      "emailTaken": "Questa email è già registrata.",
+      "invalid": "Alcuni campi non sono validi. Controllali e riprova.",
+      "usernameLength": "Il nome utente deve contenere almeno {{min}} caratteri."
+    }
   },
   "header": {
     "navigation": {

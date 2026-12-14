@@ -18,7 +18,22 @@
     "password": "Password",
     "submit": "Log in",
     "submitting": "Logging in...",
-    "error": "Invalid credentials. Try again."
+    "error": "Invalid credentials. Try again.",
+    "noAccount": "Don't have an account?",
+    "toSignup": "Sign up"
+  },
+  "signup": {
+    "title": "Sign up",
+    "username": "Username",
+    "submit": "Create account",
+    "submitting": "Creating account...",
+    "haveAccount": "Already have an account?",
+    "toLogin": "Log in",
+    "errors": {
+      "emailTaken": "This email is already registered.",
+      "invalid": "Some fields are invalid. Check them and try again.",
+      "usernameLength": "Username must be at least {{min}} characters long."
+    }
   },
   "header": {
     "navigation": {
